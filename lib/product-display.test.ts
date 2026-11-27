@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getBadge, getAvailabilityLine, formatDimensions, formatIndoorOutdoor } from './product-display';
+import { getBadge, getAvailabilityLine, formatDimensions, formatIndoorOutdoor, isSoldOut } from './product-display';
 import type { ProductSummary } from './catalog';
 
 const base: ProductSummary = {
@@ -43,6 +43,22 @@ describe('getAvailabilityLine', () => {
   it('says "Sold out" for an available-now product with no stock, not "Available now"', () => {
     const soldOut: ProductSummary = { ...base, variants: [{ id: 'v1', stock: 0, priceCentavos: 98000 }] };
     expect(getAvailabilityLine(soldOut, 7)).toBe('Sold out');
+  });
+});
+
+describe('isSoldOut', () => {
+  it('is true for an available-now product with zero total stock', () => {
+    expect(isSoldOut({ ...base, variants: [{ id: 'v1', stock: 0, priceCentavos: 98000 }] })).toBe(true);
+  });
+
+  it('is false for an available-now product with stock', () => {
+    expect(isSoldOut(base)).toBe(false);
+  });
+
+  it('is false for a made-to-order product even with zero stock', () => {
+    expect(
+      isSoldOut({ ...base, availabilityType: 'MADE_TO_ORDER', variants: [{ id: 'v1', stock: 0, priceCentavos: 98000 }] }),
+    ).toBe(false);
   });
 });
 

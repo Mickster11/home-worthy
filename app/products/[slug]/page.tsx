@@ -8,10 +8,12 @@ import {
   formatDimensions,
   formatIndoorOutdoor,
   estimatedShipDate,
+  isSoldOut,
 } from '@/lib/product-display';
 import { formatPHP } from '@/lib/money';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
 import { VariantPicker } from '@/components/catalog/VariantPicker';
+import { AddToCartButton } from '@/components/cart/AddToCartButton';
 
 export const instant = false;
 
@@ -99,6 +101,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           </div>
 
           <VariantPicker variants={product.variants.map((v, i) => ({ name: `Option ${i + 1}`, priceCentavos: v.priceCentavos }))} />
+
+          <AddToCartButton
+            variantId={product.variants[0].id}
+            productSlug={product.slug}
+            name={product.name}
+            priceCentavos={minPrice}
+            inStock={!isSoldOut(product)}
+          />
 
           {product.description && <p className="text-sm text-hw-ink-soft">{product.description}</p>}
 

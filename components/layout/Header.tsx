@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { MobileDrawer } from './MobileDrawer';
+import { useCart } from '@/components/cart/CartProvider';
 
 const NAV_LINKS = [
   { href: '/shop', label: 'Shop' },
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { totalQuantity } = useCart();
 
   return (
     <header className="sticky top-0 z-20 border-b border-hw-sand bg-hw-ivory">
@@ -57,16 +59,24 @@ export function Header() {
               <path d="M21 21l-4.3-4.3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
-          <button
-            type="button"
-            aria-label="Cart, 0 items"
-            className="flex h-11 w-11 items-center justify-center rounded-[2px] text-hw-ink hover:bg-hw-linen"
+          <Link
+            href="/cart"
+            aria-label={`Cart, ${totalQuantity} ${totalQuantity === 1 ? 'item' : 'items'}`}
+            className="relative flex h-11 w-11 items-center justify-center rounded-[2px] text-hw-ink hover:bg-hw-linen"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 8h12l-1.2 10.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 8Z" stroke="currentColor" strokeWidth="1.6" />
               <path d="M9 8a3 3 0 1 1 6 0" stroke="currentColor" strokeWidth="1.6" />
             </svg>
-          </button>
+            {totalQuantity > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-hw-bronze text-[10px] text-hw-ivory"
+              >
+                {totalQuantity}
+              </span>
+            )}
+          </Link>
         </div>
       </div>
 

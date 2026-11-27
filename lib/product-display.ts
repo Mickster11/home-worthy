@@ -7,7 +7,7 @@ function totalStock(product: ProductSummary): number {
   return product.variants.reduce((sum, v) => sum + v.stock, 0);
 }
 
-function isSoldOut(product: ProductSummary): boolean {
+export function isSoldOut(product: ProductSummary): boolean {
   return product.availabilityType === 'AVAILABLE_NOW' && totalStock(product) === 0;
 }
 
