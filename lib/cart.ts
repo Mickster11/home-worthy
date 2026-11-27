@@ -10,7 +10,8 @@ export type CartAction =
   | { type: 'add'; item: CartItem }
   | { type: 'remove'; variantId: string }
   | { type: 'setQuantity'; variantId: string; quantity: number }
-  | { type: 'clear' };
+  | { type: 'clear' }
+  | { type: 'hydrate'; items: CartItem[] };
 
 export const CART_STORAGE_KEY = 'home-worthy-cart';
 
@@ -33,5 +34,7 @@ export function cartReducer(items: CartItem[], action: CartAction): CartItem[] {
       return items.map((i) => (i.variantId === action.variantId ? { ...i, quantity: action.quantity } : i));
     case 'clear':
       return [];
+    case 'hydrate':
+      return action.items;
   }
 }

@@ -39,4 +39,9 @@ describe('cartReducer', () => {
     const result = cartReducer([jar, vase], { type: 'clear' });
     expect(result).toEqual([]);
   });
+
+  it('hydrate replaces the whole cart (used once, after mount, to load from localStorage without an SSR mismatch)', () => {
+    const result = cartReducer([], { type: 'hydrate', items: [jar, vase] });
+    expect(result).toEqual([jar, vase]);
+  });
 });
