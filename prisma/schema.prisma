@@ -1,6 +1,7 @@
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -19,13 +20,13 @@ enum ProductStatus {
 }
 
 model Brand {
-  id          String   @id @default(uuid())
+  id          String   @id @default(uuid()) @db.Uuid
   name        String
   slug        String   @unique
-  logoUrl     String?
-  accentColor String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  logoUrl     String?  @map("logo_url")
+  accentColor String   @map("accent_color")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
 
   collections Collection[]
   products    Product[]
@@ -34,14 +35,14 @@ model Brand {
 }
 
 model Collection {
-  id           String   @id @default(uuid())
-  brandId      String
+  id           String   @id @default(uuid()) @db.Uuid
+  brandId      String   @map("brand_id") @db.Uuid
   name         String
   slug         String   @unique
-  heroImageUrl String?
-  sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  heroImageUrl String?  @map("hero_image_url")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
   brand    Brand               @relation(fields: [brandId], references: [id])
   products ProductCollection[]
@@ -50,20 +51,20 @@ model Collection {
 }
 
 model Product {
-  id               String            @id @default(uuid())
-  brandId          String
+  id               String            @id @default(uuid()) @db.Uuid
+  brandId          String            @map("brand_id") @db.Uuid
   name             String
   slug             String            @unique
   description      String?
-  availabilityType AvailabilityType
-  leadTimeDays     Int?
-  allowBackorder   Boolean           @default(false)
-  sizeClass        String?
-  weightKg         Decimal?
+  availabilityType AvailabilityType  @map("availability_type")
+  leadTimeDays     Int?              @map("lead_time_days")
+  allowBackorder   Boolean           @default(false) @map("allow_backorder")
+  sizeClass        String?           @map("size_class")
+  weightKg         Decimal?          @map("weight_kg")
   status           ProductStatus     @default(DRAFT)
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  deletedAt        DateTime?
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+  deletedAt        DateTime?         @map("deleted_at")
 
   brand       Brand               @relation(fields: [brandId], references: [id])
   variants    ProductVariant[]
@@ -74,15 +75,15 @@ model Product {
 }
 
 model ProductVariant {
-  id               String            @id @default(uuid())
-  productId        String
+  id               String            @id @default(uuid()) @db.Uuid
+  productId        String            @map("product_id") @db.Uuid
   name             String
   stock            Int               @default(0)
-  priceCentavos    Int
-  availabilityType AvailabilityType?
-  leadTimeDays     Int?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
+  priceCentavos    Int               @map("price_centavos")
+  availabilityType AvailabilityType? @map("availability_type")
+  leadTimeDays     Int?              @map("lead_time_days")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
 
   product Product @relation(fields: [productId], references: [id])
 
@@ -90,12 +91,13 @@ model ProductVariant {
 }
 
 model ProductImage {
-  id        String   @id @default(uuid())
-  productId String
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @map("product_id") @db.Uuid
   url       String
-  altText   String
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  altText   String   @map("alt_text")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   product Product @relation(fields: [productId], references: [id])
 
@@ -103,8 +105,9 @@ model ProductImage {
 }
 
 model ProductCollection {
-  productId    String
-  collectionId String
+  productId    String   @map("product_id") @db.Uuid
+  collectionId String   @map("collection_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
 
   product    Product    @relation(fields: [productId], references: [id])
   collection Collection @relation(fields: [collectionId], references: [id])
@@ -114,8 +117,10 @@ model ProductCollection {
 }
 
 model Setting {
-  key   String @id
-  value String
+  key       String   @id
+  value     String
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("settings")
 }
