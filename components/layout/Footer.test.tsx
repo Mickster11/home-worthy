@@ -11,4 +11,10 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Privacy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Terms' })).toBeInTheDocument();
   });
+
+  it('never uses hw-taupe for text on the dark footer background (fails WCAG AA there)', () => {
+    const { container } = render(<Footer />);
+    const offenders = container.querySelectorAll('[class*="text-hw-taupe"]');
+    expect(offenders.length).toBe(0);
+  });
 });
