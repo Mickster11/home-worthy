@@ -19,6 +19,12 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum IndoorOutdoor {
+  INDOOR
+  OUTDOOR
+  BOTH
+}
+
 model Brand {
   id          String   @id @default(uuid()) @db.Uuid
   name        String
@@ -51,20 +57,28 @@ model Collection {
 }
 
 model Product {
-  id               String            @id @default(uuid()) @db.Uuid
-  brandId          String            @map("brand_id") @db.Uuid
-  name             String
-  slug             String            @unique
-  description      String?
-  availabilityType AvailabilityType  @map("availability_type")
-  leadTimeDays     Int?              @map("lead_time_days")
-  allowBackorder   Boolean           @default(false) @map("allow_backorder")
-  sizeClass        String?           @map("size_class")
-  weightKg         Decimal?          @map("weight_kg")
-  status           ProductStatus     @default(DRAFT)
-  createdAt        DateTime          @default(now()) @map("created_at")
-  updatedAt        DateTime          @updatedAt @map("updated_at")
-  deletedAt        DateTime?         @map("deleted_at")
+  id                String           @id @default(uuid()) @db.Uuid
+  brandId           String           @map("brand_id") @db.Uuid
+  name              String
+  slug              String           @unique
+  description       String?
+  availabilityType  AvailabilityType @map("availability_type")
+  leadTimeDays      Int?             @map("lead_time_days")
+  allowBackorder    Boolean          @default(false) @map("allow_backorder")
+  sizeClass         String?          @map("size_class")
+  weightKg          Decimal?         @map("weight_kg")
+  heightCm          Decimal?         @map("height_cm")
+  widthCm           Decimal?         @map("width_cm")
+  openingDiameterCm Decimal?         @map("opening_diameter_cm")
+  material          String?
+  finish            String?
+  drainageHole      Boolean?         @map("drainage_hole")
+  indoorOutdoor     IndoorOutdoor?   @map("indoor_outdoor")
+  careInstructions  String?          @map("care_instructions")
+  status            ProductStatus    @default(DRAFT)
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+  deletedAt         DateTime?        @map("deleted_at")
 
   brand       Brand               @relation(fields: [brandId], references: [id])
   variants    ProductVariant[]

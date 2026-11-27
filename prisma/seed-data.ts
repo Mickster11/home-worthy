@@ -20,6 +20,14 @@ type ProductSeed = {
   leadTimeDays: number | null;
   images: { url: string; altText: string }[];
   variants: { name: string; stock: number; priceCentavos: number }[];
+  heightCm: number;
+  widthCm: number;
+  openingDiameterCm: number;
+  material: string;
+  finish: string;
+  drainageHole: boolean;
+  indoorOutdoor: 'INDOOR' | 'OUTDOOR' | 'BOTH';
+  careInstructions: string;
 };
 
 type SeedData = {
@@ -58,6 +66,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Fluted Stoneware Pot, Tall'),
       variants: [{ name: 'Default', stock: 12, priceCentavos: 245000 }],
+      heightCm: 38,
+      widthCm: 22,
+      openingDiameterCm: 18,
+      material: 'Stoneware',
+      finish: 'Fluted, matte glaze',
+      drainageHole: true,
+      indoorOutdoor: 'BOTH',
+      careInstructions: 'Wipe with a damp cloth. Bring indoors during heavy rain if kept outdoors.',
     },
     {
       slug: 'ribbed-stoneware-planter',
@@ -68,6 +84,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Ribbed Stoneware Planter'),
       variants: [{ name: 'Default', stock: 0, priceCentavos: 185000 }],
+      heightCm: 28,
+      widthCm: 30,
+      openingDiameterCm: 26,
+      material: 'Stoneware',
+      finish: 'Ribbed, raw clay',
+      drainageHole: true,
+      indoorOutdoor: 'OUTDOOR',
+      careInstructions: 'Rinse with water as needed. Frost can crack unglazed clay; bring in during cold snaps.',
     },
     {
       slug: 'raw-finish-jar-small',
@@ -78,6 +102,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Raw-Finish Jar, Small'),
       variants: [{ name: 'Default', stock: 1, priceCentavos: 98000 }],
+      heightCm: 16,
+      widthCm: 12,
+      openingDiameterCm: 6,
+      material: 'Terracotta',
+      finish: 'Raw, unglazed',
+      drainageHole: false,
+      indoorOutdoor: 'INDOOR',
+      careInstructions: 'Dust with a dry cloth. Not watertight — use as a dry catch-all, not for live plants.',
     },
     {
       slug: 'woven-texture-pot-medium',
@@ -88,6 +120,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Woven-Texture Pot, Medium'),
       variants: [{ name: 'Default', stock: 8, priceCentavos: 120000 }],
+      heightCm: 24,
+      widthCm: 24,
+      openingDiameterCm: 20,
+      material: 'Stoneware',
+      finish: 'Woven texture, satin glaze',
+      drainageHole: true,
+      indoorOutdoor: 'BOTH',
+      careInstructions: 'Wipe with a damp cloth. Use a saucer indoors to protect surfaces.',
     },
     {
       slug: 'charcoal-glaze-vase',
@@ -98,6 +138,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: 14,
       images: placeholderImage('Charcoal Glaze Vase'),
       variants: [{ name: 'Default', stock: 0, priceCentavos: 165000 }],
+      heightCm: 34,
+      widthCm: 14,
+      openingDiameterCm: 8,
+      material: 'Stoneware',
+      finish: 'Charcoal reactive glaze',
+      drainageHole: false,
+      indoorOutdoor: 'INDOOR',
+      careInstructions: 'Dry display only — not food-safe. Wipe with a dry or barely damp cloth.',
     },
     {
       slug: 'classic-bulb-planter',
@@ -108,6 +156,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Classic Bulb Planter'),
       variants: [{ name: 'Default', stock: 15, priceCentavos: 110000 }],
+      heightCm: 20,
+      widthCm: 26,
+      openingDiameterCm: 22,
+      material: 'Terracotta',
+      finish: 'Natural, unglazed',
+      drainageHole: true,
+      indoorOutdoor: 'BOTH',
+      careInstructions: 'Rinse with water as needed. Porous terracotta wicks moisture — water plants a little more often.',
     },
     {
       slug: 'narrow-hallway-vase',
@@ -118,6 +174,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Narrow Hallway Vase'),
       variants: [{ name: 'Default', stock: 0, priceCentavos: 89000 }],
+      heightCm: 40,
+      widthCm: 10,
+      openingDiameterCm: 5,
+      material: 'Stoneware',
+      finish: 'Satin glaze',
+      drainageHole: false,
+      indoorOutdoor: 'INDOOR',
+      careInstructions: 'Dry display or cut flowers only. Wipe with a damp cloth.',
     },
     {
       slug: 'burnished-clay-vase',
@@ -128,6 +192,14 @@ export function buildSeedData(): SeedData {
       leadTimeDays: null,
       images: placeholderImage('Burnished Clay Vase'),
       variants: [{ name: 'Default', stock: 6, priceCentavos: 135000 }],
+      heightCm: 26,
+      widthCm: 16,
+      openingDiameterCm: 7,
+      material: 'Terracotta',
+      finish: 'Hand-burnished',
+      drainageHole: false,
+      indoorOutdoor: 'INDOOR',
+      careInstructions: 'Dry display or cut flowers in a glass liner. Wipe with a dry cloth to keep the burnished sheen.',
     },
   ];
 

@@ -43,4 +43,13 @@ describe('buildSeedData', () => {
       }
     }
   });
+
+  it('gives every product real care, material and indoor/outdoor data', () => {
+    const { products } = buildSeedData();
+    for (const product of products) {
+      expect(product.material).toBeTruthy();
+      expect(product.careInstructions).toBeTruthy();
+      expect(['INDOOR', 'OUTDOOR', 'BOTH']).toContain(product.indoorOutdoor);
+    }
+  });
 });
