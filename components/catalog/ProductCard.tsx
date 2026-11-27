@@ -1,33 +1,12 @@
 import Link from 'next/link';
 import { formatPHP } from '@/lib/money';
-import { leadTimeLabel } from '@/lib/lead-time';
+import { getBadge, getAvailabilityLine } from '@/lib/product-display';
 import type { ProductSummary } from '@/lib/catalog';
 
 type ProductCardProps = {
   product: ProductSummary;
   defaultLeadTimeDays: number;
 };
-
-type Badge = { label: string; color: string } | null;
-
-function getBadge(product: ProductSummary): Badge {
-  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
-
-  if (product.availabilityType === 'AVAILABLE_NOW' && totalStock === 0) {
-    return { label: 'Sold out', color: 'var(--color-state-error)' };
-  }
-  if (product.variants.length === 1 && product.variants[0].stock === 1) {
-    return { label: 'One of a kind', color: 'var(--color-hw-ink-soft)' };
-  }
-  return null;
-}
-
-function getAvailabilityLine(product: ProductSummary, defaultLeadTimeDays: number): string {
-  if (product.availabilityType === 'AVAILABLE_NOW') {
-    return 'Available now · ready in 1–3 days';
-  }
-  return `Lead time: ${leadTimeLabel(product.leadTimeDays ?? defaultLeadTimeDays)}`;
-}
 
 export function ProductCard({ product, defaultLeadTimeDays }: ProductCardProps) {
   const minPrice = Math.min(...product.variants.map((v) => v.priceCentavos));
