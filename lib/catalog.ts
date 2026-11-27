@@ -14,7 +14,7 @@ export type ProductSummary = {
   availabilityType: 'AVAILABLE_NOW' | 'MADE_TO_ORDER';
   leadTimeDays: number | null;
   images: { url: string; altText: string }[];
-  variants: { stock: number; priceCentavos: number }[];
+  variants: { id: string; stock: number; priceCentavos: number }[];
 };
 
 export type CollectionSummary = {
@@ -40,7 +40,6 @@ export type ProductDetail = ProductSummary & {
   drainageHole: boolean | null;
   indoorOutdoor: 'INDOOR' | 'OUTDOOR' | 'BOTH' | null;
   careInstructions: string | null;
-  variants: { stock: number; priceCentavos: number }[];
   brand: { slug: string; name: string };
   collections: { slug: string; name: string }[];
 };
@@ -51,7 +50,7 @@ const PRODUCT_SUMMARY_SELECT = {
   availabilityType: true,
   leadTimeDays: true,
   images: { select: { url: true, altText: true }, orderBy: { sortOrder: 'asc' as const } },
-  variants: { select: { stock: true, priceCentavos: true } },
+  variants: { select: { id: true, stock: true, priceCentavos: true } },
 } satisfies Prisma.ProductSelect;
 
 /** Pure: builds the Prisma query args for /shop and /collections/[slug]. No DB access. */

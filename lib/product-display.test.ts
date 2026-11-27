@@ -8,12 +8,12 @@ const base: ProductSummary = {
   availabilityType: 'AVAILABLE_NOW',
   leadTimeDays: null,
   images: [],
-  variants: [{ stock: 1, priceCentavos: 98000 }],
+  variants: [{ id: 'v1', stock: 1, priceCentavos: 98000 }],
 };
 
 describe('getBadge', () => {
   it('returns "Sold out" for an available-now product with no stock', () => {
-    expect(getBadge({ ...base, variants: [{ stock: 0, priceCentavos: 98000 }] })?.label).toBe('Sold out');
+    expect(getBadge({ ...base, variants: [{ id: 'v1', stock: 0, priceCentavos: 98000 }] })?.label).toBe('Sold out');
   });
 
   it('returns "One of a kind" for a single stock-1 variant', () => {
@@ -21,7 +21,7 @@ describe('getBadge', () => {
   });
 
   it('returns null when neither condition applies', () => {
-    expect(getBadge({ ...base, variants: [{ stock: 5, priceCentavos: 98000 }] })).toBeNull();
+    expect(getBadge({ ...base, variants: [{ id: 'v1', stock: 5, priceCentavos: 98000 }] })).toBeNull();
   });
 });
 
@@ -41,7 +41,7 @@ describe('getAvailabilityLine', () => {
   });
 
   it('says "Sold out" for an available-now product with no stock, not "Available now"', () => {
-    const soldOut: ProductSummary = { ...base, variants: [{ stock: 0, priceCentavos: 98000 }] };
+    const soldOut: ProductSummary = { ...base, variants: [{ id: 'v1', stock: 0, priceCentavos: 98000 }] };
     expect(getAvailabilityLine(soldOut, 7)).toBe('Sold out');
   });
 });

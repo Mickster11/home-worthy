@@ -53,6 +53,16 @@ describe('listProducts (integration, live database)', () => {
     expect(products.every((p) => p.name.length > 0)).toBe(true);
   });
 
+  it('includes each variant\'s id, so the cart can reference one unambiguously', async () => {
+    const products = await listProducts({});
+    for (const product of products) {
+      for (const variant of product.variants) {
+        expect(typeof variant.id).toBe('string');
+        expect(variant.id.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('matches a search term against the product name', async () => {
     const products = await listProducts({ search: 'vase' });
     expect(products.length).toBeGreaterThan(0);
@@ -85,6 +95,7 @@ describe('getProductBySlug (integration, live database)', () => {
     expect(product?.name).toBe('Raw-Finish Jar, Small');
     expect(product?.variants.length).toBeGreaterThan(0);
     expect(product?.images.length).toBeGreaterThan(0);
+    expect(typeof product?.variants[0].id).toBe('string');
   });
 
   it('returns null for a DRAFT product (not yet published)', async () => {

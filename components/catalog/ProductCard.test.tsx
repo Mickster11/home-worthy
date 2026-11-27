@@ -9,21 +9,21 @@ const availableNowFixture: ProductSummary = {
   availabilityType: 'AVAILABLE_NOW',
   leadTimeDays: null,
   images: [{ url: '', altText: 'Fluted Stoneware Pot, Tall' }],
-  variants: [{ stock: 12, priceCentavos: 245000 }],
+  variants: [{ id: 'v1', stock: 12, priceCentavos: 245000 }],
 };
 
 const soldOutFixture: ProductSummary = {
   ...availableNowFixture,
   slug: 'narrow-hallway-vase',
   name: 'Narrow Hallway Vase',
-  variants: [{ stock: 0, priceCentavos: 89000 }],
+  variants: [{ id: 'v1', stock: 0, priceCentavos: 89000 }],
 };
 
 const oneOfAKindFixture: ProductSummary = {
   ...availableNowFixture,
   slug: 'raw-finish-jar-small',
   name: 'Raw-Finish Jar, Small',
-  variants: [{ stock: 1, priceCentavos: 98000 }],
+  variants: [{ id: 'v1', stock: 1, priceCentavos: 98000 }],
 };
 
 const madeToOrderFixture: ProductSummary = {
@@ -32,7 +32,7 @@ const madeToOrderFixture: ProductSummary = {
   name: 'Ribbed Stoneware Planter',
   availabilityType: 'MADE_TO_ORDER',
   leadTimeDays: null,
-  variants: [{ stock: 0, priceCentavos: 185000 }],
+  variants: [{ id: 'v1', stock: 0, priceCentavos: 185000 }],
 };
 
 describe('ProductCard', () => {
