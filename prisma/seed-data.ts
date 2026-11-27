@@ -119,6 +119,16 @@ export function buildSeedData(): SeedData {
       images: placeholderImage('Narrow Hallway Vase'),
       variants: [{ name: 'Default', stock: 0, priceCentavos: 89000 }],
     },
+    {
+      slug: 'burnished-clay-vase',
+      name: 'Burnished Clay Vase',
+      brandSlug: 'casa-casera',
+      collectionSlugs: ['vases'],
+      availabilityType: 'AVAILABLE_NOW',
+      leadTimeDays: null,
+      images: placeholderImage('Burnished Clay Vase'),
+      variants: [{ name: 'Default', stock: 6, priceCentavos: 135000 }],
+    },
   ];
 
   return { brands, collections, products };

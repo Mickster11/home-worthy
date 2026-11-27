@@ -10,8 +10,8 @@ describe('buildSeedData', () => {
 
   it('never includes an Urns collection or product', () => {
     const { collections, products } = buildSeedData();
-    expect(collections.some((c) => c.slug === 'urns' || /urn/i.test(c.name))).toBe(false);
-    expect(products.some((p) => /urn/i.test(p.name))).toBe(false);
+    expect(collections.some((c) => c.slug === 'urns' || /\burns?\b/i.test(c.name))).toBe(false);
+    expect(products.some((p) => /\burns?\b/i.test(p.name))).toBe(false);
   });
 
   it('includes at least one available-now and one made-to-order product', () => {
