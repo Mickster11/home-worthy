@@ -1,0 +1,121 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum AvailabilityType {
+  AVAILABLE_NOW
+  MADE_TO_ORDER
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model Brand {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  logoUrl     String?
+  accentColor String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  collections Collection[]
+  products    Product[]
+
+  @@map("brands")
+}
+
+model Collection {
+  id           String   @id @default(uuid())
+  brandId      String
+  name         String
+  slug         String   @unique
+  heroImageUrl String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  brand    Brand               @relation(fields: [brandId], references: [id])
+  products ProductCollection[]
+
+  @@map("collections")
+}
+
+model Product {
+  id               String            @id @default(uuid())
+  brandId          String
+  name             String
+  slug             String            @unique
+  description      String?
+  availabilityType AvailabilityType
+  leadTimeDays     Int?
+  allowBackorder   Boolean           @default(false)
+  sizeClass        String?
+  weightKg         Decimal?
+  status           ProductStatus     @default(DRAFT)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  deletedAt        DateTime?
+
+  brand       Brand               @relation(fields: [brandId], references: [id])
+  variants    ProductVariant[]
+  images      ProductImage[]
+  collections ProductCollection[]
+
+  @@map("products")
+}
+
+model ProductVariant {
+  id               String            @id @default(uuid())
+  productId        String
+  name             String
+  stock            Int               @default(0)
+  priceCentavos    Int
+  availabilityType AvailabilityType?
+  leadTimeDays     Int?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  url       String
+  altText   String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("product_images")
+}
+
+model ProductCollection {
+  productId    String
+  collectionId String
+
+  product    Product    @relation(fields: [productId], references: [id])
+  collection Collection @relation(fields: [collectionId], references: [id])
+
+  @@id([productId, collectionId])
+  @@map("product_collections")
+}
+
+model Setting {
+  key   String @id
+  value String
+
+  @@map("settings")
+}
