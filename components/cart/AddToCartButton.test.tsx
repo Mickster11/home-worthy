@@ -21,6 +21,7 @@ describe('AddToCartButton', () => {
       setQuantity: vi.fn(),
       clear: vi.fn(),
       totalQuantity: 0,
+      isHydrated: true,
     });
   });
 

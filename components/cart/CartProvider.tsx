@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useReducer, useRef } from 'react';
+import { createContext, useContext, useEffect, useReducer, useRef, useState } from 'react';
 import { cartReducer, CART_STORAGE_KEY, type CartItem } from '@/lib/cart';
 
 type CartContextValue = {
@@ -10,6 +10,14 @@ type CartContextValue = {
   setQuantity: (variantId: string, quantity: number) => void;
   clear: () => void;
   totalQuantity: number;
+  /**
+   * False until the mount-only hydrate effect has run. `items` is always []
+   * before that, whether or not a real cart exists in localStorage — a page
+   * that treats "empty" as "nothing to check out" (e.g. /checkout's
+   * redirect to /cart) must wait for this to be true first, or it will
+   * bounce away from a genuinely non-empty cart on every load.
+   */
+  isHydrated: boolean;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -22,6 +30,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   // hydration mismatch. The real cart is loaded in an effect below, after
   // hydration has already completed.
   const [items, dispatch] = useReducer(cartReducer, []);
+  const [isHydrated, setIsHydrated] = useState(false);
   const isFirstPersist = useRef(true);
 
   useEffect(() => {
@@ -30,6 +39,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (raw) dispatch({ type: 'hydrate', items: JSON.parse(raw) as CartItem[] });
     } catch {
       // Corrupt or inaccessible storage: start with an empty cart.
+    } finally {
+      setIsHydrated(true);
     }
   }, []);
 
@@ -51,6 +62,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setQuantity: (variantId, quantity) => dispatch({ type: 'setQuantity', variantId, quantity }),
     clear: () => dispatch({ type: 'clear' }),
     totalQuantity: items.reduce((sum, i) => sum + i.quantity, 0),
+    isHydrated,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
