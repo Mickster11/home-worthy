@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterAll } from 'vitest';
 import {
   buildShopQueryArgs,
   listProducts,
@@ -8,6 +8,7 @@ import {
   getBrandBySlug,
   getFeaturedProducts,
 } from './catalog';
+import { prisma } from './prisma';
 
 describe('buildShopQueryArgs (pure, no DB)', () => {
   it('filters to ACTIVE, non-deleted products by default', () => {
@@ -85,11 +86,66 @@ describe('getProductBySlug (integration, live database)', () => {
     expect(product?.variants.length).toBeGreaterThan(0);
     expect(product?.images.length).toBeGreaterThan(0);
   });
+
+  it('returns null for a DRAFT product (not yet published)', async () => {
+    const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'casa-casera' } });
+    const draft = await prisma.product.create({
+      data: {
+        slug: 'test-draft-product-not-public',
+        name: 'Test Draft Product',
+        brandId: brand.id,
+        availabilityType: 'AVAILABLE_NOW',
+        status: 'DRAFT',
+      },
+    });
+    try {
+      expect(await getProductBySlug(draft.slug)).toBeNull();
+    } finally {
+      await prisma.product.delete({ where: { id: draft.id } });
+    }
+  });
+
+  it('returns null for a soft-deleted product', async () => {
+    const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'casa-casera' } });
+    const deleted = await prisma.product.create({
+      data: {
+        slug: 'test-deleted-product-not-public',
+        name: 'Test Deleted Product',
+        brandId: brand.id,
+        availabilityType: 'AVAILABLE_NOW',
+        status: 'ACTIVE',
+        deletedAt: new Date(),
+      },
+    });
+    try {
+      expect(await getProductBySlug(deleted.slug)).toBeNull();
+    } finally {
+      await prisma.product.delete({ where: { id: deleted.id } });
+    }
+  });
 });
 
 describe('getDefaultLeadTimeDays (integration, live database)', () => {
   it('reads the seeded setting', async () => {
     expect(await getDefaultLeadTimeDays()).toBe(7);
+  });
+
+  it('actually reads the setting value, not just a fallback that matches it', async () => {
+    await prisma.setting.update({ where: { key: 'default_lead_time_days' }, data: { value: '10' } });
+    try {
+      expect(await getDefaultLeadTimeDays()).toBe(10);
+    } finally {
+      await prisma.setting.update({ where: { key: 'default_lead_time_days' }, data: { value: '7' } });
+    }
+  });
+
+  it('falls back to 7 if the stored value is not a valid number', async () => {
+    await prisma.setting.update({ where: { key: 'default_lead_time_days' }, data: { value: 'not-a-number' } });
+    try {
+      expect(await getDefaultLeadTimeDays()).toBe(7);
+    } finally {
+      await prisma.setting.update({ where: { key: 'default_lead_time_days' }, data: { value: '7' } });
+    }
   });
 });
 
@@ -118,4 +174,8 @@ describe('getFeaturedProducts (integration, live database)', () => {
     expect(products.length).toBeLessThanOrEqual(3);
     expect(products.length).toBeGreaterThan(0);
   });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
 });

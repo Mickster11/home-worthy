@@ -39,6 +39,11 @@ describe('getAvailabilityLine', () => {
     const madeToOrder: ProductSummary = { ...base, availabilityType: 'MADE_TO_ORDER', leadTimeDays: 14 };
     expect(getAvailabilityLine(madeToOrder, 7)).toBe('Lead time: 2 weeks');
   });
+
+  it('says "Sold out" for an available-now product with no stock, not "Available now"', () => {
+    const soldOut: ProductSummary = { ...base, variants: [{ stock: 0, priceCentavos: 98000 }] };
+    expect(getAvailabilityLine(soldOut, 7)).toBe('Sold out');
+  });
 });
 
 describe('formatDimensions', () => {

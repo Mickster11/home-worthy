@@ -3,10 +3,16 @@ import type { ProductSummary } from './catalog';
 
 export type Badge = { label: string; color: string } | null;
 
-export function getBadge(product: ProductSummary): Badge {
-  const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
+function totalStock(product: ProductSummary): number {
+  return product.variants.reduce((sum, v) => sum + v.stock, 0);
+}
 
-  if (product.availabilityType === 'AVAILABLE_NOW' && totalStock === 0) {
+function isSoldOut(product: ProductSummary): boolean {
+  return product.availabilityType === 'AVAILABLE_NOW' && totalStock(product) === 0;
+}
+
+export function getBadge(product: ProductSummary): Badge {
+  if (isSoldOut(product)) {
     return { label: 'Sold out', color: 'var(--color-state-error)' };
   }
   if (product.variants.length === 1 && product.variants[0].stock === 1) {
@@ -16,6 +22,9 @@ export function getBadge(product: ProductSummary): Badge {
 }
 
 export function getAvailabilityLine(product: ProductSummary, defaultLeadTimeDays: number): string {
+  if (isSoldOut(product)) {
+    return 'Sold out';
+  }
   if (product.availabilityType === 'AVAILABLE_NOW') {
     return 'Available now · ready in 1–3 days';
   }

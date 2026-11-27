@@ -13,7 +13,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const collections = await getCollections();
   const collection = collections.find((c) => c.slug === slug);
-  return { title: collection ? `${collection.name} — Home Worthy` : 'Collection — Home Worthy' };
+  if (!collection) {
+    // Ruling: see the matching comment in app/products/[slug]/page.tsx —
+    // Cache Components serves a 200 shell for unknown dynamic-segment slugs
+    // even with `instant = false`; noindex keeps these out of search results.
+    return { title: 'Collection not found — Home Worthy', robots: { index: false, follow: false } };
+  }
+  return { title: `${collection.name} — Home Worthy` };
 }
 
 export default async function CollectionPage({ params }: { params: Promise<{ slug: string }> }) {

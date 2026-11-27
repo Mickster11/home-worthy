@@ -112,7 +112,7 @@ export async function getFeaturedProducts(limit: number): Promise<ProductSummary
 
 export async function getProductBySlug(slug: string): Promise<ProductDetail | null> {
   const product = await prisma.product.findUnique({
-    where: { slug },
+    where: { slug, status: 'ACTIVE', deletedAt: null },
     select: {
       ...PRODUCT_SUMMARY_SELECT,
       description: true,
@@ -155,7 +155,10 @@ export async function getBrandBySlug(slug: string): Promise<BrandSummary | null>
   });
 }
 
+const FALLBACK_DEFAULT_LEAD_TIME_DAYS = 7;
+
 export async function getDefaultLeadTimeDays(): Promise<number> {
   const setting = await prisma.setting.findUnique({ where: { key: 'default_lead_time_days' } });
-  return setting ? Number(setting.value) : 7;
+  const parsed = setting ? Number(setting.value) : NaN;
+  return Number.isFinite(parsed) ? parsed : FALLBACK_DEFAULT_LEAD_TIME_DAYS;
 }

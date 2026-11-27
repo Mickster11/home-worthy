@@ -70,10 +70,10 @@ export default async function HomePage() {
       {/* Curation teaser */}
       <section style={{ background: 'var(--color-cc-cream)' }}>
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-10 px-5 py-16">
-          <div className="flex aspect-[4/3] flex-1 items-center justify-center border border-hw-sand bg-hw-linen" style={{ minWidth: 360 }}>
+          <div className="flex aspect-[4/3] w-full flex-1 items-center justify-center border border-hw-sand bg-hw-linen sm:min-w-[360px]">
             <span className="text-sm text-hw-taupe">Curation gallery photo</span>
           </div>
-          <div className="flex flex-1 flex-col gap-4" style={{ minWidth: 360, maxWidth: 460 }}>
+          <div className="flex w-full flex-1 flex-col gap-4 sm:min-w-[360px] sm:max-w-[460px]">
             <p className="text-xs uppercase tracking-wide text-cc-forest">Curation service</p>
             <h2 className="font-serif text-2xl font-semibold text-hw-ink">Not sure it&apos;ll fit your space?</h2>
             <p className="text-sm text-hw-ink-soft">
@@ -93,14 +93,14 @@ export default async function HomePage() {
 
       {/* Handmade story */}
       <section className="mx-auto flex max-w-[1360px] flex-wrap-reverse items-center gap-10 px-5 py-16">
-        <div className="flex flex-1 flex-col gap-4" style={{ minWidth: 360, maxWidth: 460 }}>
+        <div className="flex w-full flex-1 flex-col gap-4 sm:min-w-[360px] sm:max-w-[460px]">
           <h2 className="font-serif text-2xl font-semibold text-hw-ink">Handmade in the Philippines</h2>
           <p className="text-sm text-hw-ink-soft">
             Every piece passes through local hands before it reaches yours — shaped, fired and
             finished by Filipino makers we work with directly.
           </p>
         </div>
-        <div className="flex aspect-[4/3] flex-1 items-center justify-center border border-hw-sand bg-hw-linen" style={{ minWidth: 360 }}>
+        <div className="flex aspect-[4/3] w-full flex-1 items-center justify-center border border-hw-sand bg-hw-linen sm:min-w-[360px]">
           <span className="text-sm text-hw-taupe">Workshop photo</span>
         </div>
       </section>

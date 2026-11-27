@@ -11,6 +11,7 @@ import {
 } from '@/lib/product-display';
 import { formatPHP } from '@/lib/money';
 import { ProductGrid } from '@/components/catalog/ProductGrid';
+import { VariantPicker } from '@/components/catalog/VariantPicker';
 
 export const instant = false;
 
@@ -21,7 +22,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return { title: product ? `${product.name} — Home Worthy` : 'Product — Home Worthy' };
+  if (!product) {
+    // Ruling: Next 16's Cache Components model serves a cached 200 shell for
+    // dynamic-segment routes before the notFound() check resolves, even with
+    // `instant = false` — `experimental_ppr`/`dynamic` route configs that
+    // would disable this are explicitly rejected as incompatible with
+    // cacheComponents. The page correctly renders not-found content; only
+    // the HTTP status is wrong. noindex keeps it out of search results.
+    return { title: 'Product not found — Home Worthy', robots: { index: false, follow: false } };
+  }
+  return { title: `${product.name} — Home Worthy` };
 }
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -88,16 +98,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             )}
           </div>
 
-          {product.variants.length > 1 && (
-            <label className="flex flex-col gap-1 text-sm">
-              Variant
-              <select className="h-11 rounded-[2px] border border-hw-sand bg-hw-ivory px-3">
-                {product.variants.map((variant, index) => (
-                  <option key={index}>{formatPHP(variant.priceCentavos)}</option>
-                ))}
-              </select>
-            </label>
-          )}
+          <VariantPicker variants={product.variants.map((v, i) => ({ name: `Option ${i + 1}`, priceCentavos: v.priceCentavos }))} />
 
           {product.description && <p className="text-sm text-hw-ink-soft">{product.description}</p>}
 

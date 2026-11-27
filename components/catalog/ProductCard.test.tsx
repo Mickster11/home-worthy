@@ -42,9 +42,9 @@ describe('ProductCard', () => {
     expect(screen.getByText(/Available now/i)).toBeInTheDocument();
   });
 
-  it('shows "Sold out" for an available-now product with no stock', () => {
+  it('shows "Sold out" for an available-now product with no stock, consistently in the badge and the availability line', () => {
     render(<ProductCard product={soldOutFixture} defaultLeadTimeDays={7} />);
-    expect(screen.getByText('Sold out')).toBeInTheDocument();
+    expect(screen.getAllByText('Sold out')).toHaveLength(2);
   });
 
   it('shows "One of a kind" for a single-variant, stock-1 product', () => {
