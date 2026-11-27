@@ -25,6 +25,26 @@ enum IndoorOutdoor {
   BOTH
 }
 
+enum DeliveryMethod {
+  PICKUP
+  LALAMOVE_BUYER_PAYS
+}
+
+enum OrderStatus {
+  AWAITING_PAYMENT
+  PAYMENT_SUBMITTED
+  PAID
+  PROCESSING
+  READY
+  PICKED_UP
+  COMPLETED
+  SHIPPED
+  DELIVERED
+  PAYMENT_REJECTED
+  CANCELLED
+  REFUNDED
+}
+
 model Brand {
   id          String   @id @default(uuid()) @db.Uuid
   name        String
@@ -84,6 +104,7 @@ model Product {
   variants    ProductVariant[]
   images      ProductImage[]
   collections ProductCollection[]
+  orderItems  OrderItem[]
 
   @@map("products")
 }
@@ -99,8 +120,10 @@ model ProductVariant {
   createdAt        DateTime          @default(now()) @map("created_at")
   updatedAt        DateTime          @updatedAt @map("updated_at")
 
-  product Product @relation(fields: [productId], references: [id])
+  product    Product     @relation(fields: [productId], references: [id])
+  orderItems OrderItem[]
 
+  @@unique([productId, name])
   @@map("product_variants")
 }
 
@@ -128,6 +151,87 @@ model ProductCollection {
 
   @@id([productId, collectionId])
   @@map("product_collections")
+}
+
+model Affiliate {
+  id              String   @id @default(uuid()) @db.Uuid
+  code            String   @unique
+  discountPercent Int      @default(5) @map("discount_percent")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  orders Order[]
+
+  @@map("affiliates")
+}
+
+model OrderSequence {
+  year       Int @id
+  lastNumber Int @default(0) @map("last_number")
+
+  @@map("order_sequences")
+}
+
+model Order {
+  id                 String         @id @default(uuid()) @db.Uuid
+  orderNumber        String         @unique @map("order_number")
+  publicId           String         @unique @map("public_id")
+  customerName       String         @map("customer_name")
+  customerEmail      String         @map("customer_email")
+  customerPhone      String         @map("customer_phone")
+  deliveryMethod     DeliveryMethod @map("delivery_method")
+  deliveryCity       String?        @map("delivery_city")
+  deliveryProvince   String?        @map("delivery_province")
+  affiliateId        String?        @map("affiliate_id") @db.Uuid
+  subtotalCentavos   Int            @map("subtotal_centavos")
+  discountCentavos   Int            @default(0) @map("discount_centavos")
+  totalCentavos      Int            @map("total_centavos")
+  targetShipDate     DateTime       @map("target_ship_date")
+  status             OrderStatus    @default(AWAITING_PAYMENT)
+  privacyConsentAt   DateTime       @map("privacy_consent_at")
+  marketingConsent   Boolean        @default(false) @map("marketing_consent")
+  marketingConsentAt DateTime?      @map("marketing_consent_at")
+  createdAt          DateTime       @default(now()) @map("created_at")
+  updatedAt          DateTime       @updatedAt @map("updated_at")
+
+  affiliate     Affiliate?           @relation(fields: [affiliateId], references: [id])
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  orderId       String   @map("order_id") @db.Uuid
+  productId     String   @map("product_id") @db.Uuid
+  variantId     String   @map("variant_id") @db.Uuid
+  productName   String   @map("product_name")
+  variantName   String   @map("variant_name")
+  priceCentavos Int      @map("price_centavos")
+  quantity      Int
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  order   Order          @relation(fields: [orderId], references: [id])
+  product Product        @relation(fields: [productId], references: [id])
+  variant ProductVariant @relation(fields: [variantId], references: [id])
+
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id         String       @id @default(uuid()) @db.Uuid
+  orderId    String       @map("order_id") @db.Uuid
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  changedBy  String       @map("changed_by")
+  note       String?
+  changedAt  DateTime     @default(now()) @map("changed_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@map("order_status_history")
 }
 
 model Setting {

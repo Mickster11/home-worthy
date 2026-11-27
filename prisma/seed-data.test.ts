@@ -52,4 +52,10 @@ describe('buildSeedData', () => {
       expect(['INDOOR', 'OUTDOOR', 'BOTH']).toContain(product.indoorOutdoor);
     }
   });
+
+  it('includes one active demo affiliate code', () => {
+    const { affiliates } = buildSeedData();
+    const demo = affiliates.find((a) => a.code === 'WELCOME5');
+    expect(demo).toMatchObject({ discountPercent: 5, active: true });
+  });
 });

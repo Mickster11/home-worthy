@@ -38,3 +38,22 @@ describe('0002_enable_rls migration', () => {
     expect(sql).not.toMatch(/CREATE POLICY[^;]*ON "settings"/);
   });
 });
+
+const PII_TABLES = ['orders', 'order_items', 'order_status_history', 'affiliates', 'order_sequences'];
+const RLS_ORDERS_SQL_PATH = path.join(__dirname, 'migrations/0005_enable_rls_orders/migration.sql');
+
+describe('0005_enable_rls_orders migration', () => {
+  const sql = readFileSync(RLS_ORDERS_SQL_PATH, 'utf8');
+
+  it('enables row level security on every order/affiliate table', () => {
+    for (const table of PII_TABLES) {
+      expect(sql).toMatch(new RegExp(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY`));
+    }
+  });
+
+  it('adds no public policy for any order/affiliate table, so only the service role or a direct Prisma connection can read them', () => {
+    for (const table of PII_TABLES) {
+      expect(sql).not.toMatch(new RegExp(`CREATE POLICY[^;]*ON "${table}"`));
+    }
+  });
+});

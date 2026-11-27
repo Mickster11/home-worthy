@@ -2,7 +2,7 @@ import { prisma } from '../lib/prisma';
 import { buildSeedData } from './seed-data';
 
 async function main() {
-  const { brands, collections, products } = buildSeedData();
+  const { brands, collections, products, affiliates } = buildSeedData();
 
   const brandIdBySlug = new Map<string, string>();
   for (const brand of brands) {
@@ -92,10 +92,14 @@ async function main() {
       });
     }
 
-    await prisma.productVariant.deleteMany({ where: { productId: productRow.id } });
     for (const variant of product.variants) {
-      await prisma.productVariant.create({
-        data: {
+      // Upsert, not delete-then-recreate: once an order references a
+      // variant (order_items.variant_id is ON DELETE RESTRICT), deleting it
+      // during a re-seed would fail.
+      await prisma.productVariant.upsert({
+        where: { productId_name: { productId: productRow.id, name: variant.name } },
+        update: { stock: variant.stock, priceCentavos: variant.priceCentavos },
+        create: {
           productId: productRow.id,
           name: variant.name,
           stock: variant.stock,
@@ -111,7 +115,21 @@ async function main() {
     create: { key: 'default_lead_time_days', value: '7' },
   });
 
-  console.log(`Seeded ${brands.length} brands, ${collections.length} collections, ${products.length} products.`);
+  for (const affiliate of affiliates) {
+    await prisma.affiliate.upsert({
+      where: { code: affiliate.code },
+      update: { discountPercent: affiliate.discountPercent, active: affiliate.active },
+      create: {
+        code: affiliate.code,
+        discountPercent: affiliate.discountPercent,
+        active: affiliate.active,
+      },
+    });
+  }
+
+  console.log(
+    `Seeded ${brands.length} brands, ${collections.length} collections, ${products.length} products, ${affiliates.length} affiliates.`,
+  );
 }
 
 main()

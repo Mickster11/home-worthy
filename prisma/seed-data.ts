@@ -30,10 +30,17 @@ type ProductSeed = {
   careInstructions: string;
 };
 
+type AffiliateSeed = {
+  code: string;
+  discountPercent: number;
+  active: boolean;
+};
+
 type SeedData = {
   brands: BrandSeed[];
   collections: CollectionSeed[];
   products: ProductSeed[];
+  affiliates: AffiliateSeed[];
 };
 
 /**
@@ -203,5 +210,7 @@ export function buildSeedData(): SeedData {
     },
   ];
 
-  return { brands, collections, products };
+  const affiliates: AffiliateSeed[] = [{ code: 'WELCOME5', discountPercent: 5, active: true }];
+
+  return { brands, collections, products, affiliates };
 }
