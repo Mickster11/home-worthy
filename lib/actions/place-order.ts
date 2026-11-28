@@ -1,7 +1,7 @@
 'use server';
 
 import { prisma } from '../prisma';
-import { computeTargetShipDate, type CheckoutInput, type CheckoutResult } from '../checkout';
+import { computeTargetShipDate, validateCheckoutInput, type CheckoutInput, type CheckoutResult } from '../checkout';
 
 class CheckoutError extends Error {}
 
@@ -18,11 +18,12 @@ class CheckoutError extends Error {}
  * only whole "use server" modules can be called that way.
  */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
-  if (!input.privacyConsent) {
-    return { ok: false, error: 'You must agree to the Privacy Notice to place an order.' };
-  }
-  if (input.items.length === 0) {
-    return { ok: false, error: 'Your cart is empty.' };
+  // A Server Action is a public endpoint: HTML's `required`/`min` on the
+  // checkout form are not a security boundary, so everything the client
+  // could have skipped or tampered with is re-validated here first.
+  const validationError = validateCheckoutInput(input);
+  if (validationError) {
+    return { ok: false, error: validationError };
   }
 
   try {
@@ -49,7 +50,8 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
         });
 
         if (!variant || variant.product.status !== 'ACTIVE' || variant.product.deletedAt) {
-          throw new CheckoutError('One of the items in your cart is no longer available.');
+          const name = variant?.product.name ?? 'An item';
+          throw new CheckoutError(`"${name}" is no longer available. Please remove it from your cart and try again.`);
         }
 
         if (variant.product.availabilityType === 'AVAILABLE_NOW') {
@@ -130,6 +132,10 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     if (error instanceof CheckoutError) {
       return { ok: false, error: error.message };
     }
-    throw error;
+    // Anything else (a DB timeout, a deadlock, a constraint violation) must
+    // still come back as a result the UI can show and recover from, not an
+    // unhandled rejection that leaves the "Placing order..." button stuck.
+    console.error('placeOrder failed unexpectedly', error);
+    return { ok: false, error: 'Something went wrong placing your order. Please try again.' };
   }
 }

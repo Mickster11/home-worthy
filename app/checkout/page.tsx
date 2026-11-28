@@ -40,27 +40,40 @@ export default function CheckoutPage() {
     setError(null);
     setSubmitting(true);
 
-    const result = await placeOrder({
-      items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
-      customerName,
-      customerEmail,
-      customerPhone,
-      deliveryMethod,
-      deliveryCity: deliveryMethod === 'LALAMOVE_BUYER_PAYS' ? deliveryCity : undefined,
-      deliveryProvince: deliveryMethod === 'LALAMOVE_BUYER_PAYS' ? deliveryProvince : undefined,
-      affiliateCode: affiliateCode.trim() || undefined,
-      privacyConsent,
-      marketingConsent,
-    });
+    try {
+      const result = await placeOrder({
+        items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+        customerName,
+        customerEmail,
+        customerPhone,
+        deliveryMethod,
+        deliveryCity: deliveryMethod === 'LALAMOVE_BUYER_PAYS' ? deliveryCity : undefined,
+        deliveryProvince: deliveryMethod === 'LALAMOVE_BUYER_PAYS' ? deliveryProvince : undefined,
+        affiliateCode: affiliateCode.trim() || undefined,
+        privacyConsent,
+        marketingConsent,
+      });
 
-    if (result.ok) {
-      clear();
-      router.push(`/order/${result.publicId}`);
-      return;
+      if (result.ok) {
+        // Deliberately leave submitting=true and skip the finally-style
+        // reset here: setting it back to false would make the empty-cart
+        // (clear() just ran) redirect effect fire and race router.push
+        // with a router.replace('/cart') during the navigation away.
+        clear();
+        router.push(`/order/${result.publicId}`);
+        return;
+      }
+
+      setError(result.error);
+      setSubmitting(false);
+    } catch {
+      // placeOrder itself always resolves with {ok:false} on a server-side
+      // error, but the Server Action *call* (the network round-trip) can
+      // still reject on its own — a dropped connection, for instance. Either
+      // way, the button must not stay stuck on "Placing order..." forever.
+      setError('Something went wrong placing your order. Please try again.');
+      setSubmitting(false);
     }
-
-    setError(result.error);
-    setSubmitting(false);
   }
 
   if (items.length === 0) return null;

@@ -30,9 +30,14 @@ describe('CartProvider hydration', () => {
       </CartProvider>,
     );
 
-    // A page that gates on isHydrated must see it go false -> true, and
-    // items stay at the pre-hydration value (0) until it does — this is
-    // the exact contract /checkout's empty-cart redirect depends on.
+    // Note: @testing-library/react's render() wraps in act(), which flushes
+    // the mount effect (and therefore the hydrate dispatch) before render()
+    // returns — so by the time any assertion runs here, isHydrated is
+    // already true and items already has the real stored cart. This test
+    // can't observe the intermediate false/[] state React briefly holds;
+    // it only confirms the end state is correct. The actual false -> true
+    // -> populated sequence, and that /checkout's redirect effect doesn't
+    // fire during it, is what app/checkout/page.test.tsx exercises.
     await waitFor(() => expect(screen.getByTestId('hydrated').textContent).toBe('true'));
     expect(screen.getByTestId('count').textContent).toBe('1');
   });

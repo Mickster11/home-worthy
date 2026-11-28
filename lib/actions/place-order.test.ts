@@ -170,4 +170,78 @@ describe('placeOrder (integration, live database)', () => {
       expect(order.targetShipDate.toISOString().slice(0, 10)).toBe(expected.toISOString().slice(0, 10));
     });
   });
+
+  it('rejects a negative quantity rather than incrementing stock via decrement: -n', async () => {
+    const variant = await getVariant('classic-bulb-planter');
+
+    await withVariantStock(variant.id, 10, async () => {
+      const before = await prisma.order.count();
+      const result = await placeOrder({ ...baseInput, items: [{ variantId: variant.id, quantity: -5 }] });
+
+      expect(result.ok).toBe(false);
+      expect(await prisma.order.count()).toBe(before);
+      const variantAfter = await prisma.productVariant.findUniqueOrThrow({ where: { id: variant.id } });
+      expect(variantAfter.stock).toBe(10);
+    });
+  });
+
+  it('rejects a duplicate variant id across two cart lines', async () => {
+    const variant = await getVariant('classic-bulb-planter');
+    const before = await prisma.order.count();
+
+    const result = await placeOrder({
+      ...baseInput,
+      items: [
+        { variantId: variant.id, quantity: 1 },
+        { variantId: variant.id, quantity: 1 },
+      ],
+    });
+
+    expect(result.ok).toBe(false);
+    expect(await prisma.order.count()).toBe(before);
+  });
+
+  it('ignores an inactive affiliate code without failing the order', async () => {
+    const affiliate = await prisma.affiliate.findUniqueOrThrow({ where: { code: 'WELCOME5' } });
+    await prisma.affiliate.update({ where: { id: affiliate.id }, data: { active: false } });
+
+    try {
+      const variant = await getVariant('classic-bulb-planter');
+      await withVariantStock(variant.id, 10, async () => {
+        const result = await placeOrder({ ...baseInput, affiliateCode: 'WELCOME5', items: [{ variantId: variant.id, quantity: 1 }] });
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        const order = await prisma.order.findUniqueOrThrow({ where: { publicId: result.publicId } });
+        createdOrderIds.push(order.id);
+        expect(order.discountCentavos).toBe(0);
+      });
+    } finally {
+      await prisma.affiliate.update({ where: { id: affiliate.id }, data: { active: true } });
+    }
+  });
+
+  it('charges the live price even when it differs from what the client would have cached at add-to-cart time', async () => {
+    const variant = await getVariant('classic-bulb-planter');
+    const cachedPriceClientWouldHaveSent = variant.priceCentavos;
+
+    await withVariantStock(variant.id, 10, async () => {
+      await prisma.productVariant.update({ where: { id: variant.id }, data: { priceCentavos: cachedPriceClientWouldHaveSent + 50000 } });
+      try {
+        // CheckoutInput has no price field at all — this just confirms the
+        // order is actually priced from whatever is in the database right
+        // now, not from any assumption the test (or a client) might make.
+        const result = await placeOrder({ ...baseInput, items: [{ variantId: variant.id, quantity: 1 }] });
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) return;
+        const order = await prisma.order.findUniqueOrThrow({ where: { publicId: result.publicId } });
+        createdOrderIds.push(order.id);
+        expect(order.subtotalCentavos).toBe(cachedPriceClientWouldHaveSent + 50000);
+        expect(order.subtotalCentavos).not.toBe(cachedPriceClientWouldHaveSent);
+      } finally {
+        await prisma.productVariant.update({ where: { id: variant.id }, data: { priceCentavos: cachedPriceClientWouldHaveSent } });
+      }
+    });
+  });
 });
